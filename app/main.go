@@ -71,7 +71,7 @@ func hashObject(file string) {
 		panic(err)
 	}
 	fmt.Printf("%s", contentHexString)
-	os.Exit(1)
+	os.Exit(0)
 }
 
 // Usage: your_program.sh <command> <arg1> <arg2> ...
