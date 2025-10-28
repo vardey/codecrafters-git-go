@@ -61,12 +61,12 @@ func hashObject(file string) {
 
 	contentBytes := sha1.Sum([]byte(contentString))
 	contentHexString := hex.EncodeToString(contentBytes[:])
-	fullPath := fmt.Sprintf(".git/objects/%s/%s", contentHexString[:2], contentHexString[2:])
-	if err := os.MkdirAll(fullPath, os.ModePerm); err != nil {
+	dir := fmt.Sprintf(".git/objects/%s", contentHexString[:2])
+	if err := os.MkdirAll(dir, os.ModePerm); err != nil {
 		panic(err)
 	}
 
-	err = os.WriteFile(fullPath, bufBytes.Bytes(), os.ModePerm)
+	err = os.WriteFile(fmt.Sprintf("%s/%s", dir, contentHexString[2:]), bufBytes.Bytes(), os.ModePerm)
 	if err != nil {
 		panic(err)
 	}
