@@ -1,12 +1,78 @@
 package main
 
 import (
+	"bytes"
 	"compress/zlib"
+	"crypto/sha1"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
 	"strings"
 )
+
+const objectsDir string = ".git/objects/"
+
+func catFile(inputSha string) {
+	dir := objectsDir + inputSha[:2]
+	fileName := inputSha[2:]
+	fullPath := dir + "/" + fileName
+
+	f, err := os.OpenFile(fullPath, os.O_RDONLY, os.ModePerm)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error reading file: %s\n", err)
+		os.Exit(1)
+	}
+	defer f.Close()
+
+	r, err := zlib.NewReader(f)
+	if err != nil {
+		panic(err)
+	}
+	r.Close()
+	decompressedBytes, err := io.ReadAll(r)
+	if err != nil {
+		panic(err)
+	}
+
+	content := strings.Split(string(decompressedBytes), "\x00")[1]
+	// this will print the contents
+	fmt.Fprintf(os.Stdout, "%s", content)
+}
+
+func hashObject(file string) {
+
+	fileByte, err := os.ReadFile(file)
+
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error reading file: %s\n", err)
+		os.Exit(1)
+	}
+
+	contentString := fmt.Sprintf("blob %d\x00%s", len(fileByte), fileByte)
+
+	bufBytes := new(bytes.Buffer)
+	writer := zlib.NewWriter(bufBytes)
+	_, err = writer.Write([]byte(contentString))
+
+	if err != nil {
+		panic(err)
+	}
+
+	contentBytes := sha1.Sum([]byte(contentString))
+	contentHexString := hex.EncodeToString(contentBytes[:])
+	fullPath := fmt.Sprintf(".git/objects/%s/%s", contentHexString[:2], contentHexString[2:])
+	if err := os.MkdirAll(fullPath, os.ModePerm); err != nil {
+		panic(err)
+	}
+
+	err = os.WriteFile(fullPath, bufBytes.Bytes(), os.ModePerm)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%s", contentHexString)
+	os.Exit(1)
+}
 
 // Usage: your_program.sh <command> <arg1> <arg2> ...
 func main() {
@@ -42,34 +108,14 @@ func main() {
 		}
 
 		inputSha := os.Args[3]
+		catFile(inputSha)
 
-		dir := ".git/objects/" + inputSha[:2]
-		fileName := inputSha[2:]
-		fullPath := dir + "/" + fileName
-
-		f, err := os.OpenFile(fullPath, os.O_RDONLY, os.ModePerm)
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Error reading file: %s\n", err)
+	case "hash-object":
+		if len(os.Args) < 4 {
+			fmt.Fprintf(os.Stderr, "usage: mygit hash-object -w [<args>...]\n")
 			os.Exit(1)
 		}
-		defer f.Close()
 
-		r, err := zlib.NewReader(f)
-		if err != nil {
-			panic(err)
-		}
-		r.Close()
-		decompressedBytes, err := io.ReadAll(r)
-		if err != nil {
-			panic(err)
-		}
-
-		content := strings.Split(string(decompressedBytes), "\x00")[1]
-		// this will print the contents
-		fmt.Fprintf(os.Stdout, "%s", content)
-
-	default:
-		fmt.Fprintf(os.Stderr, "Unknown command %s\n", command)
-		os.Exit(1)
+		hashObject(os.Args[3])
 	}
 }
