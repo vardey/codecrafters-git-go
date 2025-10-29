@@ -52,15 +52,17 @@ func hashObject(file string) {
 	contentString := fmt.Sprintf("blob %d\x00%s", len(fileByte), fileByte)
 
 	bufBytes := new(bytes.Buffer)
-	bufBytes.WriteString(contentString)
+	// bufBytes.WriteString(contentString)
 	writer := zlib.NewWriter(bufBytes)
-	// _, err = writer.Write([]byte(contentString))
+	_, err = writer.Write([]byte(contentString))
 
 	if err != nil {
 		panic(err)
 	}
 
-	writer.Close()
+	if err := writer.Close(); err != nil {
+		panic(err)
+	}
 
 	contentBytes := sha1.Sum([]byte(contentString))
 	contentHexString := hex.EncodeToString(contentBytes[:])
