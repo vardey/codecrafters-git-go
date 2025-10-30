@@ -12,8 +12,9 @@ import (
 )
 
 const objectsDir string = ".git/objects/"
+const nullOperator string = "\x00"
 
-func catFile(inputSha string) {
+func gitObjReaderHelper(inputSha string) []byte {
 	dir := objectsDir + inputSha[:2]
 	fileName := inputSha[2:]
 	fullPath := dir + "/" + fileName
@@ -29,15 +30,21 @@ func catFile(inputSha string) {
 	if err != nil {
 		panic(err)
 	}
-	r.Close()
+	defer r.Close()
 	decompressedBytes, err := io.ReadAll(r)
 	if err != nil {
 		panic(err)
 	}
 
-	content := strings.Split(string(decompressedBytes), "\x00")[1]
+	return decompressedBytes
+}
+
+func catFile(inputSha string) {
+	decompressedBytes := gitObjReaderHelper(inputSha)
+	content := strings.Split(string(decompressedBytes), nullOperator)[1]
 	// this will print the contents
 	fmt.Fprintf(os.Stdout, "%s", content)
+	os.Exit(0)
 }
 
 func hashObject(file string) {
@@ -76,6 +83,19 @@ func hashObject(file string) {
 		panic(err)
 	}
 	fmt.Printf("%s", contentHexString)
+	os.Exit(0)
+}
+
+func lsTree(inputSha string) {
+	decompressedBytes := gitObjReaderHelper(inputSha)
+	parts := bytes.Split(decompressedBytes, []byte(nullOperator))
+	newParts := parts[:len(parts)-1] //removing last sha
+
+	for i := range newParts {
+		splittedEntry := bytes.Split(newParts[i], []byte(" "))
+		fmt.Println(string(splittedEntry[1]))
+
+	}
 	os.Exit(0)
 }
 
@@ -122,5 +142,7 @@ func main() {
 		}
 
 		hashObject(os.Args[3])
+	case "ls-tree":
+		lsTree(os.Args[3])
 	}
 }
