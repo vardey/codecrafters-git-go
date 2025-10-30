@@ -88,13 +88,18 @@ func hashObject(file string) {
 
 func lsTree(inputSha string) {
 	decompressedBytes := gitObjReaderHelper(inputSha)
-	parts := bytes.Split(decompressedBytes, []byte(nullOperator))
+
+	nullByteIdx := bytes.IndexByte(decompressedBytes, 0)
+
+	// headerBytes := decompressedBytes[:nullByteIdx+1]
+	contentBytes := decompressedBytes[nullByteIdx+1:]
+
+	parts := bytes.Split(contentBytes, []byte(nullOperator))
 	newParts := parts[:len(parts)-1] //removing last sha
 
 	for i := range newParts {
 		splittedEntry := bytes.Split(newParts[i], []byte(" "))
 		fmt.Println(string(splittedEntry[1]))
-
 	}
 	os.Exit(0)
 }
