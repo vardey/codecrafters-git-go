@@ -234,7 +234,7 @@ func hashObject(objectType string, fileBytes []byte) [20]byte {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("%s", contentHexString)
+	// fmt.Printf("%s", contentHexString)
 	return contentBytes
 }
 
@@ -411,7 +411,7 @@ func writeTree(sourceDir string) {
 
 	}
 
-	// fmt.Fprintf(os.Stderr, "%s", hex.EncodeToString(tree.Root.Info.HashBytes[:]))
+	fmt.Fprintf(os.Stderr, "%s", hex.EncodeToString(tree.Root.Info.HashBytes[:]))
 }
 
 // Usage: your_program.sh <command> <arg1> <arg2> ...
