@@ -411,7 +411,7 @@ func writeTree(sourceDir string) {
 
 	}
 
-	fmt.Fprintf(os.Stderr, "%s", hex.EncodeToString(tree.Root.Info.HashBytes[:]))
+	// fmt.Fprintf(os.Stderr, "%s", hex.EncodeToString(tree.Root.Info.HashBytes[:]))
 }
 
 // Usage: your_program.sh <command> <arg1> <arg2> ...
