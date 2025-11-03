@@ -457,7 +457,7 @@ func main() {
 		lsTree(os.Args[3])
 
 	case "write-tree":
-		writeTree(os.Args[3])
+		writeTree(".")
 		os.Exit(0)
 	}
 }
