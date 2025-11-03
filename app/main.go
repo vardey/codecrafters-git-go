@@ -355,8 +355,8 @@ func writeTree(sourceDir string) {
 			fmt.Println(errr)
 			return errr
 		}
-		node, er := tree.Insert(path, d.IsDir(), int(fileInfo.Size()), gitObjectMode)
-		fmt.Println("node: ", node)
+		_, er := tree.Insert(path, d.IsDir(), int(fileInfo.Size()), gitObjectMode)
+		// fmt.Println("node: ", node)
 
 		if er != nil {
 			fmt.Println(er)
@@ -370,7 +370,7 @@ func writeTree(sourceDir string) {
 	}
 
 	listOfNodes := tree.PostOrderTraversal()
-	fmt.Println("listOfNodes", listOfNodes)
+	// fmt.Println("listOfNodes", listOfNodes)
 
 	i := 0
 	for i < len(listOfNodes) {
@@ -390,7 +390,7 @@ func writeTree(sourceDir string) {
 			}
 
 		}
-		fmt.Println("TreeEntries", treeEntries)
+		// fmt.Println("TreeEntries", treeEntries)
 		sort.Slice(treeEntries, func(i, j int) bool {
 			// This sorts the entries alphabetically by Name
 			return treeEntries[i].Name < treeEntries[j].Name
@@ -400,8 +400,14 @@ func writeTree(sourceDir string) {
 		if err != nil {
 			log.Fatal(err)
 		}
-		currentNode.Parent.Info.HashBytes = hashObject("tree", contentBytes)
+		if parentNode != nil {
+			currentNode.Parent.Info.HashBytes = hashObject("tree", contentBytes)
+		}
+
 		i = j
+		if parentNode == nil {
+			break
+		}
 
 	}
 
