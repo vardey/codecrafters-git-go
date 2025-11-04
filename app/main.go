@@ -511,7 +511,7 @@ func main() {
 		}
 
 		hashBytes := createBlobObjectFromFilePath(os.Args[3])
-		hashObject("blob", []byte(hex.EncodeToString(hashBytes[:])))
+		fmt.Println(hex.EncodeToString(hashBytes[:]))
 		os.Exit(0)
 	case "ls-tree":
 		lsTree(os.Args[3])
