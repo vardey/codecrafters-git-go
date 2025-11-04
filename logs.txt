@@ -1,0 +1,25 @@
+path:  ./app  name:  app directory? true file mode:  drwxrwxr-x file size:  4096 +++++++
+path:  app/main.go  name:  main.go directory? false file mode:  -rw-rw-r-- file size:  4154 +++++++
+path:  app/src  name:  src directory? true file mode:  drwxrwxr-x file size:  4096 +++++++
+path:  app/src/src.txt  name:  src.txt directory? false file mode:  -rw-rw-r-- file size:  41 +++++++
+path:  app/src/subsrc  name:  subsrc directory? true file mode:  drwxrwxr-x file size:  4096 +++++++
+path:  app/src/subsrc/myFile.txt  name:  myFile.txt directory? false file mode:  -rw-rw-r-- file size:  45 +++++++
+path:  app/src/subsrc/subsubsrc  name:  subsubsrc directory? true file mode:  drwxrwxr-x file size:  4096 +++++++
+path:  app/src/subsrc/subsubsrc/subsubsrc.txt  name:  subsubsrc.txt directory? false file mode:  -rw-rw-r-- file size:  40 +++++++
+
+Traverse the root in such a way that:
+from the leaf nodes to the top root node follow:
+at each depth create a new string array "entries"
+for leaf nodes:
+if file-> entries.append("node.mode node.name\x00node.hashBytes")
+else
+contents=("tree 0\x00") in bytes array
+node.hashBytes = hashObject("tree", contents)
+entries.append("node.mode node.name\x00node.hashBytes")
+
+for parent node:
+sort the entries array on the basis of node.name in each string
+entriesString = string(entries)
+contents = ("tree %d\x00%s", len(entriesString), entryString)
+hashBytes:=hashObject("tree", contents)
+since it is a new depth this we need to create a new entries array and append("mode name\x00hashBytes") 
