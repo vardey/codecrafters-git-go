@@ -276,11 +276,17 @@ func lsTree(inputSha string) {
 
 	parts := bytes.Split(contentBytes, []byte(nullOperator))
 	newParts := parts[:len(parts)-1] //removing last sha
-	// fmt.Println("newParts: ", newParts)
+	// for _, part := range newParts {
+	// 	fmt.Println(string(part))
+	// }
 	for i := range newParts {
 		splittedEntry := bytes.Split(newParts[i], []byte(" "))
 		// fmt.Printf("splittedEntry: %v\n", splittedEntry)
-		fmt.Println(string(splittedEntry[1]))
+		// for j := range splittedEntry {
+		// 	fmt.Printf("splittedEntry[%d]: %s\n", j, string(splittedEntry[j]))
+		// }
+		// this will ensure to get the name of the file/dir even when there are spaces in the sha bytes
+		fmt.Println(string(splittedEntry[len(splittedEntry)-1]))
 	}
 	os.Exit(0)
 }
